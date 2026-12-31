@@ -1,0 +1,25 @@
+services:
+  mark-7-g:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: mark-7-g
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      APP_ENV: production
+      BIND_ADDR: 0.0.0.0:8000
+      DATABASE_URL: sqlite:///data/mark7g.db?mode=rwc
+      DATA_DIR: /data
+      TZ: Europe/Prague
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - mark7g_data:/data
+    # Optional: mount a host folder instead of a named volume if you want direct file access
+    # - ./data:/data
+
+volumes:
+  mark7g_data:

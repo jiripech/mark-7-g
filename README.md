@@ -91,3 +91,13 @@ manual edits or accountant overrides with timestamps and actor info.
 Keep payment execution under human control: .kpc files are generated for review
 and import into Fio Internetbanking rather than automating bank transfers
 blindly.
+
+## Docker
+
+The Compose configuration can be started directly from a fresh checkout.
+Copy `.env.example` to `.env` to configure optional integrations; the `.env`
+file is not required for the service to start.
+
+`FIO_POLL_INTERVAL_SECONDS` is a duration in seconds. Positive values are
+scheduled at their exact configured precision (for example, `90` runs every
+90 seconds); `0` is treated as one second.

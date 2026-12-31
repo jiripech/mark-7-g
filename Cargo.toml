@@ -1,0 +1,35 @@
+[package]
+name = "mark-7-g"
+version = "0.1.0"
+edition = "2021"
+description = "Self-hosted accounting automation, invoice ingestion, and Fio payment reconciliation for Czech s.r.o."
+license = "MIT"
+
+[dependencies]
+# Async runtime & scheduling
+tokio = { version = "1", features = ["full"] }
+tokio-cron-scheduler = "0.11"
+
+# Web server & HTML templates for accountant view
+axum = "0.7"
+askama = "0.12"
+tower-http = { version = "0.5", features = ["trace"] }
+
+# Database & migrations (SQLite by default; switch feature to postgres if needed)
+sqlx = { version = "0.8", features = ["runtime-tokio", "sqlite", "chrono", "rust_decimal", "migrate"] }
+
+# HTTP client, serialization, dates, exact money & hashing
+reqwest = { version = "0.12", features = ["json", "rustls-tls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+chrono = { version = "0.4", features = ["serde"] }
+rust_decimal = { version = "1", features = ["serde"] }
+sha2 = "0.10"
+hex = "0.4"
+
+# Config & logging
+dotenvy = "0.15"
+thiserror = "1"
+anyhow = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
