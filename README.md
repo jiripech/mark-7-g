@@ -123,6 +123,35 @@ NUL characters are rejected. SMTP uses `EHLO` followed by `QUIT`. Success and
 failure results, including connection errors, are written to the application
 log. Mail check failures do not prevent the web service from starting.
 
+## Accounting upload API (MVP)
+
+Mark 7-G now exposes JSON APIs for invoice/receipt ingestion from external web
+frontends (including static frontends hosted on GitHub Pages):
+
+- `POST /api/documents/upload` (multipart): accepts multiple files, stores them
+  under `DATA_DIR/uploads`, computes SHA-256, classifies each document into
+  accounting categories, creates draft journal entries and draft journal lines.
+- `GET /api/journal/entries`: lists draft and signed-off journal entries.
+- `PUT /api/journal/entries/:entry_id/lines`: replaces draft lines so an
+  accountant can correct/edit draft booking.
+- `POST /api/journal/entries/:entry_id/signoff`: validates balancing and marks
+  the journal entry as signed off.
+- `GET /api/accounts` and `POST /api/accounts`: list and update the chart of
+  accounts used by auto-booking.
+- `DELETE /api/accounts/:code`: deactivate an account (protected if used by
+  signed-off journal entries).
+- `GET /api/journal/entries/:entry_id`: retrieve a journal entry including all
+  lines for review/edit workflows.
+
+Current date assignment for uploaded documents follows:
+
+1. extracted date when detected in text,
+2. date parsed from filename,
+3. upload date (Europe/Prague).
+
+In this MVP, text extraction is available for text/XML/JSON uploads. PDF/image
+OCR parsing remains part of the next extraction phase.
+
 ## Development Agents
 
 Repository custom agents for VS Code Copilot are defined in
@@ -136,3 +165,10 @@ Repository custom agents for VS Code Copilot are defined in
 - `mark-7-g-reviewer` reviews completed diffs for bugs and requirement violations.
 - `mark-7-g-auditor` performs final cross-surface audits for code, markdown/docs,
   and workflow issues before completion is reported.
+
+## API
+
+[OpenAPI documentation][swaggerDocumentationUrl] is maintained
+  by mark-7-g-documentation-writer
+
+[swaggerDocumentationUrl]: https://editor.swagger.io/?url=https://raw.githubusercontent.com/jiripech/mark-7-g/refs/heads/master/docs/openapi.yaml

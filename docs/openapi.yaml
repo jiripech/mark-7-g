@@ -1,0 +1,460 @@
+openapi: 3.0.3
+info:
+  title: Mark 7-G API
+  version: 1.0.0
+paths:
+  /health:
+    get:
+      summary: Health check
+      operationId: getHealth
+      responses:
+        "200":
+          description: The service is running.
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: ok
+  /api/accounts:
+    get:
+      summary: List chart-of-account entries
+      operationId: listAccounts
+      responses:
+        "200":
+          description: Accounts ordered by account code.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AccountResponse"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+    post:
+      summary: Create or update an account
+      operationId: upsertAccount
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpsertAccountRequest"
+      responses:
+        "200":
+          description: The created or updated account.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccountResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+  /api/accounts/{code}:
+    delete:
+      summary: Deactivate an account
+      operationId: deactivateAccount
+      parameters:
+        - name: code
+          in: path
+          required: true
+          description: Chart-of-account code. Matching is case-insensitive.
+          schema:
+            type: string
+      responses:
+        "200":
+          description: The deactivated account.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccountResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+  /api/documents/upload:
+    post:
+      summary: Upload one or more documents
+      description: Accepts a multipart payload containing one or more file parts.
+      operationId: uploadDocuments
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - files
+              properties:
+                files:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+                  description: One or more non-empty document files. Individual files are limited to 20 MB.
+      responses:
+        "200":
+          description: Successfully ingested documents.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UploadBatchResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+  /api/journal/entries:
+    get:
+      summary: List journal entries
+      operationId: listJournalEntries
+      parameters:
+        - name: status
+          in: query
+          required: false
+          description: Return only entries with this status.
+          schema:
+            type: string
+            enum:
+              - draft
+              - signed_off
+      responses:
+        "200":
+          description: Journal entries ordered by descending entry ID.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/JournalEntrySummary"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+  /api/journal/entries/{entry_id}:
+    get:
+      summary: Get a journal entry
+      operationId: getJournalEntry
+      parameters:
+        - name: entry_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          description: The journal entry and its lines.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JournalEntryDetail"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+  /api/journal/entries/{entry_id}/lines:
+    put:
+      summary: Replace a draft journal entry's lines
+      operationId: replaceJournalLines
+      parameters:
+        - name: entry_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReplaceLinesRequest"
+      responses:
+        "200":
+          description: The journal entry remains a draft.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JournalLinesResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+  /api/journal/entries/{entry_id}/signoff:
+    post:
+      summary: Sign off a draft journal entry
+      operationId: signOffJournalEntry
+      parameters:
+        - name: entry_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          description: The journal entry is signed off.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JournalLinesResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+components:
+  schemas:
+    ExpenseCategory:
+      type: string
+      enum:
+        - overhead_costs
+        - advance_settlement
+        - direct_production_costs
+        - various_assets
+    AccountResponse:
+      type: object
+      required:
+        - code
+        - name
+        - category
+        - is_active
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+        category:
+          $ref: "#/components/schemas/ExpenseCategory"
+        is_active:
+          type: boolean
+    UpsertAccountRequest:
+      type: object
+      required:
+        - code
+        - name
+        - category
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+        category:
+          $ref: "#/components/schemas/ExpenseCategory"
+        is_active:
+          type: boolean
+          nullable: true
+          default: true
+    UploadedDocumentResult:
+      type: object
+      required:
+        - document_id
+        - entry_id
+        - filename
+        - booking_date
+        - category
+        - status
+      properties:
+        document_id:
+          type: integer
+          format: int64
+        entry_id:
+          type: integer
+          format: int64
+        filename:
+          type: string
+        issue_date:
+          type: string
+          nullable: true
+        booking_date:
+          type: string
+          format: date
+        category:
+          $ref: "#/components/schemas/ExpenseCategory"
+        status:
+          type: string
+          enum:
+            - draft
+    UploadBatchResponse:
+      type: object
+      required:
+        - uploaded
+      properties:
+        uploaded:
+          type: array
+          items:
+            $ref: "#/components/schemas/UploadedDocumentResult"
+    JournalEntrySummary:
+      type: object
+      required:
+        - entry_id
+        - document_id
+        - entry_date
+        - description
+        - status
+        - source_filename
+        - category
+      properties:
+        entry_id:
+          type: integer
+          format: int64
+        document_id:
+          type: integer
+          format: int64
+        entry_date:
+          type: string
+          format: date
+        description:
+          type: string
+        status:
+          type: string
+          enum:
+            - draft
+            - signed_off
+        source_filename:
+          type: string
+        category:
+          $ref: "#/components/schemas/ExpenseCategory"
+    LineInput:
+      type: object
+      required:
+        - account_code
+        - side
+        - amount_minor
+      properties:
+        account_code:
+          type: string
+        side:
+          type: string
+          enum:
+            - debit
+            - credit
+        amount_minor:
+          type: integer
+          format: int64
+          minimum: 0
+        currency:
+          type: string
+          nullable: true
+          description: Defaults to CZK; three alphabetic letters are required.
+          example: CZK
+          pattern: "^[A-Za-z]{3}$"
+        line_description:
+          type: string
+          nullable: true
+          description: Defaults to "Manual update".
+    ReplaceLinesRequest:
+      type: object
+      required:
+        - lines
+      properties:
+        entry_date:
+          type: string
+          nullable: true
+          format: date
+          description: In YYYY-MM-DD format.
+        lines:
+          type: array
+          minItems: 1
+          items:
+            $ref: "#/components/schemas/LineInput"
+    JournalLinesResponse:
+      type: object
+      required:
+        - entry_id
+        - status
+      properties:
+        entry_id:
+          type: integer
+          format: int64
+        status:
+          type: string
+          enum:
+            - draft
+            - signed_off
+    JournalLineDetail:
+      type: object
+      required:
+        - id
+        - account_code
+        - side
+        - amount_minor
+        - currency
+        - line_description
+      properties:
+        id:
+          type: integer
+          format: int64
+        account_code:
+          type: string
+        side:
+          type: string
+          enum:
+            - debit
+            - credit
+        amount_minor:
+          type: integer
+          format: int64
+        currency:
+          type: string
+        line_description:
+          type: string
+    JournalEntryDetail:
+      type: object
+      required:
+        - entry_id
+        - document_id
+        - entry_date
+        - description
+        - status
+        - lines
+      properties:
+        entry_id:
+          type: integer
+          format: int64
+        document_id:
+          type: integer
+          format: int64
+        entry_date:
+          type: string
+          format: date
+        description:
+          type: string
+        status:
+          type: string
+          enum:
+            - draft
+            - signed_off
+        lines:
+          type: array
+          items:
+            $ref: "#/components/schemas/JournalLineDetail"
+    ApiError:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: string
+  responses:
+    BadRequest:
+      description: Invalid request or operation not permitted.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+    NotFound:
+      description: The requested resource was not found.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+    InternalServerError:
+      description: Internal server error.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
