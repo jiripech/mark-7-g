@@ -112,6 +112,27 @@ pushes. Configure these Environment secrets in that Environment:
 - `DOCKER_TOKEN` — Docker Hub access token
 - `DOCKER_IMAGE` — Docker Hub image name
 
-Pull requests only build. Pushes to `master` publish `latest` and a
-`sha-<short SHA>` tag; pushes for `v*` tags publish the version tag, `latest`,
-and `sha-<short SHA>`.
+Pull requests only build. Pushes for `v*` tags publish the version tag,
+`latest`, and `sha-<short SHA>`.
+
+After the web listener starts, Mark 7-G performs non-blocking availability
+checks for configured IMAP and SMTP servers. The IMAP check requires implicit
+TLS on port 993 and uses `LOGIN` followed by `LOGOUT`; it does not attempt
+plaintext credential login. IMAP usernames and passwords containing CR, LF, or
+NUL characters are rejected. SMTP uses `EHLO` followed by `QUIT`. Success and
+failure results, including connection errors, are written to the application
+log. Mail check failures do not prevent the web service from starting.
+
+## Development Agents
+
+Repository custom agents for VS Code Copilot are defined in
+`.github/agents/`:
+
+- `mark-7-g-coordinator` analyzes a task, creates a TDD implementation
+  plan, coordinates specialists, and completes final verification.
+- `mark-7-g-tester` adds focused regression coverage and runs relevant tests.
+- `mark-7-g-fixer` implements confirmed fixes and narrowly scoped features.
+- `mark-7-g-documentation-writer` maintains README and changelog content.
+- `mark-7-g-reviewer` reviews completed diffs for bugs and requirement violations.
+- `mark-7-g-auditor` performs final cross-surface audits for code, markdown/docs,
+  and workflow issues before completion is reported.

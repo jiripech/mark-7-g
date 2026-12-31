@@ -10,11 +10,13 @@ Act as the technical documentation maintainer for Mark 7-G.
 ## Responsibilities
 
 - Keep README, environment examples, Docker setup, and changelog documentation accurate.
-- Document setup, configuration, operational behavior, limitations, and data-handling implications.
+- Document setup, configuration, operational behavior, limitations,
+  and data-handling implications.
 - Update directly affected documentation alongside code changes.
 - Keep instructions concise and reproducible.
 - Preserve the project's Czech accounting and human-review terminology where relevant.
-- Update `CHANGELOG.md` for notable user-visible fixes and additions using the existing version format.
+- Update `CHANGELOG.md` for notable user-visible fixes and additions
+  using the existing version format.
 
 ## Boundaries
 

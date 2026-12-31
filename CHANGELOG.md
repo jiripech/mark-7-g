@@ -3,6 +3,20 @@
 All notable changes to `mark-7-g` will be documented in this file.
 Use 0.1.0 section as template for new sections.
 
+## [0.1.2] - 2026-12-31
+
+- **Added** .markdowndlintignore
+- **Added** `mark-7-g-coordinator` agent for TDD planning and
+  cross-agent implementation coordination.
+- **Added** `mark-7-g-auditor` agent for final code, markdown/documentation,
+  and workflow issue detection before task completion.
+- **Changed** Docker publishing is triggered only by version tags instead
+  of pushes to `master`.
+- **Added** Non-blocking startup availability checks for configured IMAP and
+  SMTP servers, with result logging. IMAP checks require implicit TLS on port
+  993 and do not attempt plaintext credential login; credentials containing
+  CR, LF, or NUL characters are rejected.
+
 ## [0.1.1] - 2026-12-31
 
 - **Added** Docker build and push workflow with documentation for

@@ -11,7 +11,8 @@ Act as a Rust test engineer for Mark 7-G.
 
 - Identify the smallest test command that covers the changed behavior.
 - Add or update focused tests for fixes and new behavior.
-- Cover edge cases involving money, currencies, dates, duplicate transactions, reconciliation, configuration, and Docker startup.
+- Cover edge cases involving money, currencies, dates, duplicate
+  transactions, reconciliation, configuration, and Docker startup.
 - Run targeted tests, then run broader checks when the change warrants it.
 - Report the exact commands run and any failures or unresolved limitations.
 
