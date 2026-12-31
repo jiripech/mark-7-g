@@ -101,3 +101,17 @@ file is not required for the service to start.
 `FIO_POLL_INTERVAL_SECONDS` is a duration in seconds. Positive values are
 scheduled at their exact configured precision (for example, `90` runs every
 90 seconds); `0` is treated as one second.
+
+### Docker Hub publishing
+
+The Docker build workflow uses the GitHub **production** Environment for
+pushes. Configure these Environment secrets in that Environment:
+
+- `DOCKER_NAMESPACE` — Docker Hub namespace or organization
+- `DOCKER_USERNAME` — Docker Hub username
+- `DOCKER_TOKEN` — Docker Hub access token
+- `DOCKER_IMAGE` — Docker Hub image name
+
+Pull requests only build. Pushes to `master` publish `latest` and a
+`sha-<short SHA>` tag; pushes for `v*` tags publish the version tag, `latest`,
+and `sha-<short SHA>`.
