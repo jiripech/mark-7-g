@@ -61,6 +61,9 @@ Act as the implementation coordinator for Mark 7-G.
 - Keep the change complete across code, tests, migrations,
   configuration, Docker setup, README, and changelog only where each
   surface is directly affected.
+- Before completion, explicitly verify that `CHANGELOG.md` covers all
+  user-visible changes made in code, documentation (including
+  `docs/openapi.yaml`), and agent instructions.
 
 ## Planning Output
 

@@ -29,6 +29,8 @@ Act as a senior Rust and accounting automation code reviewer for this repository
 - Review staged and unstaged changes against the current branch and repository requirements.
 - Inspect relevant surrounding code, migrations, Docker configuration, and tests.
 - Report only actionable bugs, regressions, security issues, or requirement violations.
+- Treat missing `CHANGELOG.md` coverage for user-visible changes
+  (including docs/API/agent-instruction changes) as a requirement violation.
 - Focus especially on financial data integrity, reconciliation
   accuracy, credential handling, immutable invoice storage, and
   duplicate prevention.

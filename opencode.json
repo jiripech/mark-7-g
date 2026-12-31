@@ -1,0 +1,4 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "default_agent": "mark-7-g-coordinator"
+}
